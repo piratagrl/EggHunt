@@ -121,9 +121,24 @@ function setupSheets() {
       "Score (Points)",
       "Hints Used (-100 ea)",
       "Theme",
-      "Grid Size"
+      "Grid Size",
+      "Email"
     ]);
-    sheetScores.getRange(1, 1, 1, 10).setFontWeight("bold").setBackground("#D1FAE5");
+    sheetScores.getRange(1, 1, 1, 11).setFontWeight("bold").setBackground("#D1FAE5");
+  } else {
+    // Non-destructively add Email header in column K for existing sheets
+    var lastCol = Math.max(sheetScores.getLastColumn(), 1);
+    var existingHeaders = sheetScores.getRange(1, 1, 1, lastCol).getDisplayValues()[0];
+    var hasEmailHeader = false;
+    for (var h = 0; h < existingHeaders.length; h++) {
+      if (String(existingHeaders[h] || "").trim().toLowerCase().indexOf("email") !== -1) {
+        hasEmailHeader = true;
+        break;
+      }
+    }
+    if (!hasEmailHeader && lastCol <= 10) {
+      sheetScores.getRange(1, 11).setValue("Email").setFontWeight("bold").setBackground("#D1FAE5");
+    }
   }
   
   // Sheet3: Eggs
@@ -145,7 +160,20 @@ function setupSheets() {
 }
 
 /**
+ * Helper to return the signed-in Google Workspace user's email when available
+ * (works automatically when deployed within a Workspace org).
+ */
+function getCurrentUserEmail() {
+  try {
+    return String(Session.getActiveUser().getEmail() || "").trim().toLowerCase();
+  } catch (err) {
+    return "";
+  }
+}
+
+/**
  * Server-side function called by Index.html via google.script.run.submitScore(data)
+ * Always appends a new row (preserving full play history & total rounds played).
  */
 function submitScore(data) {
   try {
@@ -162,22 +190,25 @@ function submitScore(data) {
     var cleanDate = data.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
     var score = Number(data.score) || 0;
     var hints = Number(data.hintsUsed) || 0;
+    var sessionEmail = getCurrentUserEmail();
+    var cleanEmail = sessionEmail || String(data.email || "").trim().toLowerCase();
 
     sheetScores.appendRow([
       data.timestamp || new Date().toISOString(),
       cleanDate,
-      data.name || "Anonymous",
-      data.office || "PHX",
+      String(data.name || "Anonymous").trim(),
+      String(data.office || "PHX").trim().toUpperCase() === "DTW" ? "DTW" : "PHX",
       timeSecs,
       "'" + cleanTime, // Quote prefix ensures Google Sheets stores pure text string (never 1899 date!)
       score,
       hints,
       data.theme || "spring",
-      data.gridSize || "8x8"
+      data.gridSize || "8x8",
+      cleanEmail
     ]);
     
     SpreadsheetApp.flush();
-    return { success: true };
+    return { success: true, email: cleanEmail };
   } catch (err) {
     return { success: false, error: err.toString() };
   }
@@ -230,6 +261,15 @@ function getLeaderboard() {
     var displayRows = sheetScores.getDataRange().getDisplayValues();
     var rawRows = sheetScores.getDataRange().getValues();
     var entries = [];
+    var emailColIdx = 10; // Default column K
+    if (displayRows.length > 0) {
+      for (var hc = 0; hc < displayRows[0].length; hc++) {
+        if (String(displayRows[0][hc] || "").trim().toLowerCase().indexOf("email") !== -1) {
+          emailColIdx = hc;
+          break;
+        }
+      }
+    }
     
     for (var i = 1; i < displayRows.length; i++) {
       var dRow = displayRows[i];
@@ -258,17 +298,21 @@ function getLeaderboard() {
         scoreVal = Math.max(50, 1000 - secs * 5 + 1000) - (hintsVal * 100);
       }
 
+      var rawEmail = dRow.length > emailColIdx ? dRow[emailColIdx] : "";
+      var cleanEmail = String(rawEmail || "").trim().toLowerCase();
+
       entries.push({
         id: "score-" + i,
+        email: cleanEmail,
         timestamp: new Date(rRow[0]).getTime() || Date.now(),
         date: cleanDate,
-        name: String(dRow[2]),
-        office: dRow[3] === "DTW" ? "DTW" : "PHX",
+        name: String(dRow[2]).trim(),
+        office: String(dRow[3] || "").trim().toUpperCase() === "DTW" ? "DTW" : "PHX",
         timeSeconds: secs,
         formattedTime: cleanTime,
         score: scoreVal,
         hintsUsed: hintsVal,
-        theme: String(dRow[8] || dRow[6] || "spring"),
+        theme: String(dRow[8] || dRow[6] || "spring").trim().toLowerCase(),
         gridSize: String(dRow[9] || dRow[7]).indexOf("10") !== -1 ? 10 : 8
       });
     }
