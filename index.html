@@ -333,7 +333,7 @@
       </div>
 
       <div class="p-4 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap">
-        <p class="text-xs text-slate-500">One ERT team &middot; Personal Bests shown.</p>
+        <p class="text-xs text-slate-500">Personal Bests shown.</p>
         <button onclick="closeModal('leaderboardModal')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl shadow-xs cursor-pointer">Close</button>
       </div>
     </div>
@@ -402,9 +402,8 @@
         </div>
       </div>
 
-      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-        <p class="text-xs text-slate-500">One ERT team &middot; Eggs hand-decorated across Phoenix &amp; Detroit</p>
-        <button onclick="closeModal('cartonModal')" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl cursor-pointer">Close Carton</button>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+        <button onclick="closeModal('cartonModal')" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer">Close Carton</button>
       </div>
     </div>
   </div>
@@ -1929,8 +1928,9 @@
             const empty = document.createElement('div');
             empty.className = 'flex flex-col items-center justify-center p-2 rounded-2xl bg-[#DBCBB0]/40 border-2 border-[#C9B797] min-h-[110px] sm:min-h-[125px] select-none';
             empty.innerHTML = `
-              <div class="w-10 h-13 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-[#BEAC8C]/60 flex items-center justify-center bg-[#D6C4A3]/30 shadow-inner">
-                <span class="text-[10px] font-bold text-[#8C7451]/60 tracking-wider uppercase">Slot ${idx + 1}</span>
+              <div class="w-11 h-[54px] rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-[#BEAC8C]/60 flex flex-col items-center justify-center bg-[#D6C4A3]/30 shadow-inner text-center leading-tight">
+                <span class="text-[9px] font-bold text-[#8C7451]/60 tracking-wider uppercase">Slot</span>
+                <span class="text-[11px] font-extrabold text-[#8C7451]/75 tabular-nums">${idx + 1}</span>
               </div>
             `;
             gridEl.appendChild(empty);
