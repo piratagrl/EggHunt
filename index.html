@@ -183,10 +183,9 @@
         onclick="openSecretEasterEggModal()"
         aria-label="Secret Easter Egg"
         class="absolute bottom-[3.2%] left-[3%] w-[4.6%] h-[8.5%] min-w-[32px] max-w-[44px] min-h-[44px] max-h-[58px] rounded-[50%/60%_60%_40%_40%] cursor-pointer group z-30 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none"
-        title="🐣 Secret Easter Egg! Click me!"
       >
-        <div class="absolute inset-0 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-amber-400/0 group-hover:border-amber-400 group-hover:bg-amber-300/30 transition-all flex items-center justify-center">
-          <span class="text-amber-500 opacity-0 group-hover:opacity-100 transition-opacity">✨</span>
+        <div class="absolute inset-0 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-amber-400/0 group-hover:border-amber-400/90 group-hover:bg-amber-300/30 shadow-none group-hover:shadow-md transition-all flex items-center justify-center">
+          <span class="text-amber-500 text-sm opacity-0 group-hover:opacity-100 transition-opacity animate-spin">✨</span>
         </div>
       </button>
 
@@ -195,10 +194,9 @@
         onclick="openCaterpillarGame()"
         aria-label="Secret Blue Egg"
         class="absolute top-[72.2%] left-[19.9%] w-[3.3%] h-[7.2%] min-w-[26px] min-h-[30px] -rotate-12 rounded-[50%/60%_60%_40%_40%] cursor-pointer group z-30 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none"
-        title="🐛 Secret Blue Egg! Click me!"
       >
-        <div class="absolute inset-0 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-sky-400/0 group-hover:border-sky-400 group-hover:bg-sky-300/30 transition-all flex items-center justify-center">
-          <span class="text-sky-600 text-xs opacity-0 group-hover:opacity-100 transition-opacity">✨</span>
+        <div class="absolute inset-0 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-sky-400/0 group-hover:border-sky-400/90 group-hover:bg-sky-300/30 shadow-none group-hover:shadow-md transition-all flex items-center justify-center">
+          <span class="text-sky-600 text-xs opacity-0 group-hover:opacity-100 transition-opacity animate-spin">✨</span>
         </div>
       </button>
 
@@ -493,23 +491,39 @@
     </div>
   </div>
 
-  <!-- Secret Easter Egg Pop-up Modal with Carton Link -->
+  <!-- Secret Easter Egg Pop-up Modal with Fortune & Carton Link -->
   <div id="easterEggFortuneModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
-    <div class="relative w-full max-w-sm p-6 bg-white rounded-3xl border-2 border-amber-300 shadow-2xl text-center">
-      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-amber-100 flex items-center justify-center text-4xl shadow-inner animate-bounce">
-        🐣
+    <div class="relative w-full max-w-sm p-6 bg-gradient-to-b from-amber-50 via-white to-pink-50 rounded-3xl border-2 border-amber-200 shadow-2xl text-center" role="dialog" aria-modal="true">
+      <!-- Close Button -->
+      <button onclick="closeModal('easterEggFortuneModal')" class="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100/80 transition-colors cursor-pointer" aria-label="Close modal">✕</button>
+
+      <!-- Secret Badge Indicator -->
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 mb-4 rounded-full bg-amber-100 text-amber-800 text-xs font-bold tracking-wide uppercase border border-amber-300 shadow-2xs">
+        <span class="inline-block animate-spin">✨</span>
+        <span>Secret Easter Egg Found!</span>
       </div>
-      <h3 class="text-xl font-bold font-display text-slate-900 mb-1">Secret Easter Egg!</h3>
-      <p class="text-xs text-amber-700 font-semibold mb-3">You found the hidden egg nestled among the daisies!</p>
-      
+
+      <!-- Animated Hatching Egg -->
+      <div class="flex justify-center my-3">
+        <div onclick="toggleEasterEggHatch()" class="cursor-pointer hover:scale-110 active:scale-95 transition-transform duration-200 select-none p-3 rounded-full bg-amber-100/60 border border-amber-200/80 shadow-inner" title="Click to hatch again!">
+          <span id="easterEggEmoji" class="text-6xl inline-block animate-pulse">🥚</span>
+        </div>
+      </div>
+
+      <h3 class="text-xl font-bold font-display text-slate-800 mb-1">You Spotted the Hidden Egg!</h3>
+      <p class="text-xs text-slate-500 mb-4">Tucked away in the wildflowers next to the birch grove.</p>
+
+      <!-- Fortune Card -->
+      <div id="easterEggFortuneText" class="p-3.5 rounded-2xl bg-white/90 border border-pink-200/80 shadow-xs mb-5 text-sm text-slate-700 italic leading-relaxed"></div>
+
       <!-- Link to view the 12-Egg Carton Gallery -->
-      <button onclick="closeModal('easterEggFortuneModal'); openEggCarton();" class="w-full mb-2.5 py-2.5 px-4 bg-gradient-to-r from-amber-500 via-orange-400 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all">
+      <button onclick="closeModal('easterEggFortuneModal'); openEggCarton();" class="w-full mb-2 py-2.5 px-4 bg-gradient-to-r from-amber-500 via-orange-400 to-pink-500 hover:from-amber-600 hover:to-pink-600 text-white font-bold text-xs rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all">
         <span>🥚</span>
         <span>View ERT 12-Egg Carton Gallery</span>
       </button>
 
-      <button onclick="closeModal('easterEggFortuneModal')" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl cursor-pointer">
-        Back to Word Search
+      <button onclick="closeModal('easterEggFortuneModal')" class="w-full py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer">
+        Back to the Word Search
       </button>
     </div>
   </div>
@@ -1464,19 +1478,69 @@
       openEggDecorator();
     }
 
-    // Secret Easter Egg Hotspot Modal
+    // Secret Easter Egg Hotspot Modal (Matches SecretEasterEggModal.tsx)
+    const EASTER_EGG_FORTUNES = [
+      '🐣 The Easter Bunny has officially approved your PTO request!',
+      '🌸 Office secret unlocked: Your next Friday meeting will magically end 15 minutes early.',
+      '🥚 Secret unlocked! You found the hidden meadow key to the team egg carton.',
+      '☕ Pro tip from the meadow: Fresh brewed coffee pairs perfectly with a 60-second word search break.',
+      '🌷 Spring has sprung! The office plants are thanking you for staying cheerful.',
+      '🐥 Legend says anyone who finds this egg solves their next puzzle in under 40 seconds!'
+    ];
+    let easterEggHatched = false;
+    let easterEggHatchTimer = null;
+
+    function renderEasterEggEmoji() {
+      const el = document.getElementById('easterEggEmoji');
+      if (!el) return;
+      if (easterEggHatched) {
+        el.textContent = '🐣';
+        el.className = 'text-6xl inline-block animate-bounce';
+      } else {
+        el.textContent = '🥚';
+        el.className = 'text-6xl inline-block animate-pulse';
+      }
+    }
+
+    function toggleEasterEggHatch() {
+      easterEggHatched = !easterEggHatched;
+      renderEasterEggEmoji();
+      audio.playVictory();
+    }
+
     function openSecretEasterEggModal() {
       audio.playVictory();
+      const fortuneEl = document.getElementById('easterEggFortuneText');
+      if (fortuneEl) {
+        const pick = EASTER_EGG_FORTUNES[Math.floor(Math.random() * EASTER_EGG_FORTUNES.length)];
+        fortuneEl.textContent = '“' + pick + '”';
+      }
+      easterEggHatched = false;
+      renderEasterEggEmoji();
+      if (easterEggHatchTimer) clearTimeout(easterEggHatchTimer);
       try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6, x: 0.5 },
+          colors: ['#f472b6', '#38bdf8', '#fbbf24', '#34d399', '#c084fc']
+        });
       } catch(e) {}
       document.getElementById('easterEggFortuneModal').classList.remove('hidden');
+      easterEggHatchTimer = setTimeout(() => {
+        easterEggHatched = true;
+        renderEasterEggEmoji();
+      }, 500);
     }
 
     // Modal Helper
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (id === 'easterEggFortuneModal' && easterEggHatchTimer) {
+        clearTimeout(easterEggHatchTimer);
+        easterEggHatchTimer = null;
+      }
       if (id === 'caterpillarModal' && typeof stopCaterpillarLoop === 'function') {
         stopCaterpillarLoop();
       }
