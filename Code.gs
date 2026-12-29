@@ -34,6 +34,10 @@ function doGet(e) {
     return ContentService.createTextOutput(JSON.stringify(getEggs()))
       .setMimeType(ContentService.MimeType.JSON);
   }
+  if (action === "getCaterpillarLeaderboard") {
+    return ContentService.createTextOutput(JSON.stringify(getCaterpillarLeaderboard()))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 
   var previewMode = e && e.parameter && e.parameter.preview === "construction";
   if (previewMode || isGameLockedForConstruction()) {
@@ -156,6 +160,113 @@ function setupSheets() {
       "Stamp"
     ]);
     sheetEggs.getRange(1, 1, 1, 9).setFontWeight("bold").setBackground("#FEF3C7");
+  }
+
+  // Sheet4: Secret Caterpillar Leaderboard
+  var sheetCat = getCaterpillarSheet(ss);
+  if (sheetCat.getLastRow() === 0) {
+    sheetCat.appendRow([
+      "Timestamp",
+      "Date",
+      "Name",
+      "Office (PHX/DTW)",
+      "Score",
+      "Length",
+      "Berries",
+      "Email"
+    ]);
+    sheetCat.getRange(1, 1, 1, 8).setFontWeight("bold").setBackground("#E0F2FE");
+  }
+}
+
+/**
+ * Robust helper to find or create the Secret Caterpillar Leaderboard sheet
+ */
+function getCaterpillarSheet(ss) {
+  var names = ["Caterpillar", "caterpillar", "Sheet4", "Sheet 4", "Secret Caterpillar"];
+  for (var i = 0; i < names.length; i++) {
+    var s = ss.getSheetByName(names[i]);
+    if (s) return s;
+  }
+  return ss.insertSheet("Caterpillar");
+}
+
+/**
+ * Appends a completed Caterpillar game run (silently capturing Workspace user email).
+ */
+function submitCaterpillarScore(data) {
+  try {
+    if (isGameLockedForConstruction()) {
+      return { success: false, error: "Game is locked for maintenance — bunny is on snack break!" };
+    }
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return { success: false, error: "No active spreadsheet" };
+    setupSheets();
+    var sheetCat = getCaterpillarSheet(ss);
+
+    var cleanDate = data.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    var cleanName = String(data.name || "Anonymous").trim();
+    var cleanOffice = String(data.office || "PHX").trim().toUpperCase() === "DTW" ? "DTW" : "PHX";
+    var score = Math.max(0, Number(data.score) || 0);
+    var length = Math.max(3, Number(data.length) || 3);
+    var berries = Math.max(0, Number(data.berries) || 0);
+    var sessionEmail = getCurrentUserEmail();
+    var cleanEmail = sessionEmail || String(data.email || "").trim().toLowerCase();
+
+    sheetCat.appendRow([
+      data.timestamp || new Date().toISOString(),
+      cleanDate,
+      cleanName,
+      cleanOffice,
+      score,
+      length,
+      berries,
+      cleanEmail
+    ]);
+
+    SpreadsheetApp.flush();
+    return { success: true, email: cleanEmail };
+  } catch (err) {
+    return { success: false, error: err.toString() };
+  }
+}
+
+/**
+ * Returns all raw Caterpillar runs (UI groups by email for 1 Personal Best per coworker).
+ */
+function getCaterpillarLeaderboard() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (!ss) return [];
+    var sheetCat = getCaterpillarSheet(ss);
+    var lastRow = sheetCat.getLastRow();
+    if (lastRow <= 1) return [];
+
+    var rows = sheetCat.getRange(2, 1, lastRow - 1, Math.max(8, sheetCat.getLastColumn())).getDisplayValues();
+    var entries = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (!r || (!r[2] && !r[4])) continue;
+      var tsRaw = r[0];
+      var ts = tsRaw ? new Date(tsRaw).getTime() : 0;
+      entries.push({
+        id: "cat-row-" + (i + 2),
+        timestamp: isNaN(ts) ? 0 : ts,
+        date: String(r[1] || "").trim(),
+        name: String(r[2] || "Anonymous").trim(),
+        office: String(r[3] || "PHX").trim().toUpperCase() === "DTW" ? "DTW" : "PHX",
+        score: Number(r[4]) || 0,
+        length: Number(r[5]) || 3,
+        berries: Number(r[6]) || 0,
+        email: String(r[7] || "").trim().toLowerCase()
+      });
+    }
+    entries.sort(function(a, b) {
+      return (b.score || 0) - (a.score || 0) || (b.length || 0) - (a.length || 0);
+    });
+    return entries;
+  } catch (err) {
+    return [];
   }
 }
 
@@ -399,6 +510,11 @@ function doPost(e) {
     if (data.action === "submitEgg") {
       var res = submitEgg(data);
       return ContentService.createTextOutput(JSON.stringify(res))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (data.action === "submitCaterpillarScore") {
+      var resCat = submitCaterpillarScore(data);
+      return ContentService.createTextOutput(JSON.stringify(resCat))
         .setMimeType(ContentService.MimeType.JSON);
     }
     var resScore = submitScore(data);
