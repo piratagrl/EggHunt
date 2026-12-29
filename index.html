@@ -190,6 +190,18 @@
         </div>
       </button>
 
+      <!-- Secret Blue Egg Hotspot (Between Bunny and Duck) -->
+      <button
+        onclick="openCaterpillarGame()"
+        aria-label="Secret Blue Egg"
+        class="absolute top-[72.2%] left-[19.9%] w-[3.3%] h-[7.2%] min-w-[26px] min-h-[30px] -rotate-12 rounded-[50%/60%_60%_40%_40%] cursor-pointer group z-30 transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none"
+        title="🐛 Secret Blue Egg! Click me!"
+      >
+        <div class="absolute inset-0 rounded-[50%/60%_60%_40%_40%] border-2 border-dashed border-sky-400/0 group-hover:border-sky-400 group-hover:bg-sky-300/30 transition-all flex items-center justify-center">
+          <span class="text-sky-600 text-xs opacity-0 group-hover:opacity-100 transition-opacity">✨</span>
+        </div>
+      </button>
+
       <!-- Center White Cutout: Exclusively for Word Search Grid (Covers neither duck nor birds) -->
       <div class="absolute top-[13%] sm:top-[13.5%] md:top-[14%] bottom-[26.5%] sm:bottom-[27%] md:bottom-[27.5%] left-[26%] sm:left-[28%] md:left-[30%] right-[26%] sm:right-[28%] md:right-[30%] flex items-center justify-center z-20">
         <div id="gridContainer" class="w-full h-full flex items-center justify-center p-1.5 sm:p-2.5">
@@ -522,6 +534,127 @@
         <span>Got It, Let&rsquo;s Go!</span>
         <span aria-hidden="true">🌷</span>
       </button>
+    </div>
+  </div>
+
+  <!-- Secret Meadow Caterpillar Mini-Game & Secret Leaderboard Modal -->
+  <div id="caterpillarModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="caterpillarModalTitle">
+    <div class="relative w-full max-w-3xl max-h-[94vh] flex flex-col bg-white rounded-3xl border-2 border-sky-200 shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 pt-4 pb-3 bg-gradient-to-r from-sky-50 via-emerald-50 to-amber-50 border-b border-sky-100">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-sky-100 border border-sky-200 flex items-center justify-center text-xl shadow-2xs">🐛</div>
+            <div>
+              <h2 id="caterpillarModalTitle" class="text-lg sm:text-xl font-bold font-display text-slate-900 leading-tight">Secret Meadow Caterpillar</h2>
+              <p class="text-xs text-slate-500">You found the blue egg! Munch berries &amp; blossoms.</p>
+            </div>
+          </div>
+          <button onclick="closeModal('caterpillarModal')" class="p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-white/80 cursor-pointer" aria-label="Close caterpillar game">✕</button>
+        </div>
+
+        <div class="flex items-center justify-between mt-3 gap-2 flex-wrap">
+          <div class="flex items-center gap-1 p-1 bg-white/85 rounded-xl border border-emerald-200/70 shadow-2xs">
+            <button id="catTabPlay" onclick="switchCaterpillarTab('play')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer bg-emerald-600 text-white shadow-xs">▶ Play Game</button>
+            <button id="catTabBoard" onclick="switchCaterpillarTab('board')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900">🏆 Secret Board</button>
+          </div>
+
+          <div id="catHudStats" class="flex items-center gap-2 text-xs font-bold tabular-nums">
+            <span class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">⭐ <span id="catScoreHud">0</span> pts</span>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">📏 <span id="catLengthHud">3</span></span>
+            <button id="catPauseBtn" onclick="toggleCaterpillarPause()" class="hidden px-2 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer" title="Pause / Resume (Space)">⏸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+        <!-- Play View -->
+        <div id="catPlayView" class="flex flex-col items-center gap-3">
+          <div class="relative w-full max-w-[680px] rounded-2xl overflow-hidden border-2 border-emerald-200 shadow-inner bg-[#ECFDF5]">
+            <canvas id="caterpillarCanvas" width="540" height="420" class="block w-full h-auto touch-none"></canvas>
+
+            <!-- Idle Overlay -->
+            <div id="catIdleOverlay" class="absolute inset-0 bg-emerald-950/25 backdrop-blur-[1px] flex flex-col items-center justify-center p-4 text-center">
+              <div class="bg-white/95 rounded-2xl px-6 py-5 shadow-xl border border-emerald-100 max-w-sm">
+                <div class="text-3xl mb-1.5">🐛🍓</div>
+                <h3 class="text-lg font-bold font-display text-slate-900">Ready to Wiggle?</h3>
+                <p class="text-xs text-slate-600 mt-1 mb-4">Use arrow keys or WASD. Eat berries (+10) &amp; golden blossoms (+30). Don&rsquo;t bump the edges or yourself!</p>
+                <button onclick="startCaterpillarGame()" class="w-full py-2.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all cursor-pointer">▶ Start Game</button>
+              </div>
+            </div>
+
+            <!-- Pause Overlay -->
+            <div id="catPauseOverlay" class="hidden absolute inset-0 bg-slate-900/35 backdrop-blur-[1px] flex items-center justify-center">
+              <div class="bg-white/95 rounded-2xl px-6 py-4 shadow-xl border border-slate-200 text-center">
+                <p class="font-bold font-display text-slate-900 text-base mb-3">Paused</p>
+                <button onclick="toggleCaterpillarPause()" class="py-2 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">Resume</button>
+              </div>
+            </div>
+
+            <!-- Game Over Overlay -->
+            <div id="catGameOverOverlay" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[1.5px] flex items-center justify-center p-3">
+              <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xl border border-sky-200 w-full max-w-sm text-center">
+                <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Caterpillar Nap Time!</p>
+                <div class="grid grid-cols-2 gap-2 my-3">
+                  <div class="p-2 rounded-xl bg-amber-50 border border-amber-200">
+                    <p class="text-[10px] font-bold uppercase text-amber-800">Score</p>
+                    <p id="catFinalScore" class="text-xl font-black font-mono text-amber-950 tabular-nums">0</p>
+                  </div>
+                  <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <p class="text-[10px] font-bold uppercase text-emerald-800">Length</p>
+                    <p id="catFinalLength" class="text-xl font-black font-mono text-emerald-950 tabular-nums">3</p>
+                  </div>
+                </div>
+
+                <form id="catScoreForm" onsubmit="submitCaterpillarForm(event)" class="space-y-2.5 text-left mb-3">
+                  <input id="catPlayerName" type="text" required placeholder="Your display name" class="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  <div class="grid grid-cols-2 gap-1.5 p-0.5 bg-slate-100 rounded-lg border border-slate-200">
+                    <button type="button" id="catOfficePhxBtn" onclick="selectCaterpillarOffice('PHX')" class="py-1.5 rounded-md text-[11px] font-bold bg-white text-emerald-900 shadow-2xs border border-emerald-200 cursor-pointer">📍 PHX</button>
+                    <button type="button" id="catOfficeDtwBtn" onclick="selectCaterpillarOffice('DTW')" class="py-1.5 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer">📍 DTW</button>
+                  </div>
+                  <button type="submit" class="w-full py-2 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs cursor-pointer">Post to Secret Board</button>
+                </form>
+
+                <div class="flex gap-2">
+                  <button onclick="startCaterpillarGame()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl cursor-pointer">🔄 Play Again</button>
+                  <button onclick="switchCaterpillarTab('board')" class="flex-1 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer">🏆 Board</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls Hint & Touch D-Pad -->
+          <div class="w-full max-w-[680px] flex items-center justify-between gap-3 pt-1">
+            <p class="text-[11px] text-slate-500 hidden sm:block">Arrow keys / WASD to steer &middot; Space to pause &middot; <span class="text-amber-700 font-semibold">Golden blossom = +30</span></p>
+            <div class="grid grid-cols-3 gap-1.5 mx-auto sm:mx-0 select-none">
+              <div></div>
+              <button type="button" onpointerdown="catPadInput(event, 'UP')" class="w-12 h-11 rounded-xl bg-slate-100 hover:bg-emerald-100 active:bg-emerald-200 active:scale-95 border border-slate-200 flex items-center justify-center text-slate-700 font-bold cursor-pointer touch-none select-none" aria-label="Move up">▲</button>
+              <div></div>
+              <button type="button" onpointerdown="catPadInput(event, 'LEFT')" class="w-12 h-11 rounded-xl bg-slate-100 hover:bg-emerald-100 active:bg-emerald-200 active:scale-95 border border-slate-200 flex items-center justify-center text-slate-700 font-bold cursor-pointer touch-none select-none" aria-label="Move left">◀</button>
+              <button type="button" onpointerdown="catPadInput(event, 'DOWN')" class="w-12 h-11 rounded-xl bg-slate-100 hover:bg-emerald-100 active:bg-emerald-200 active:scale-95 border border-slate-200 flex items-center justify-center text-slate-700 font-bold cursor-pointer touch-none select-none" aria-label="Move down">▼</button>
+              <button type="button" onpointerdown="catPadInput(event, 'RIGHT')" class="w-12 h-11 rounded-xl bg-slate-100 hover:bg-emerald-100 active:bg-emerald-200 active:scale-95 border border-slate-200 flex items-center justify-center text-slate-700 font-bold cursor-pointer touch-none select-none" aria-label="Move right">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secret Board View -->
+        <div id="catBoardView" class="hidden space-y-4">
+          <div class="flex items-center gap-1 flex-wrap">
+            <button id="catFilterAll" onclick="filterCaterpillarOffice('all')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-200 text-slate-900 cursor-pointer">All Coworkers</button>
+            <button id="catFilterPhx" onclick="filterCaterpillarOffice('PHX')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">PHX Office</button>
+            <button id="catFilterDtw" onclick="filterCaterpillarOffice('DTW')" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">DTW Office</button>
+          </div>
+          <div id="catStatsBar" class="grid grid-cols-3 gap-2"></div>
+          <div id="catBoardList" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <p class="text-[11px] text-slate-500">Shh&hellip; Personal Bests shown.</p>
+        <button onclick="closeModal('caterpillarModal')" class="px-4 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl cursor-pointer">Close</button>
+      </div>
     </div>
   </div>
 
@@ -1342,7 +1475,11 @@
 
     // Modal Helper
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      if (id === 'caterpillarModal' && typeof stopCaterpillarLoop === 'function') {
+        stopCaterpillarLoop();
+      }
     }
 
     // Victory Modal & Auto-Sync to Sheet2
@@ -2137,17 +2274,657 @@
       }
     }
 
-    // Allow dismissing the opening disclaimer with Escape or Enter
+    // =========================================================================
+    // SECRET MEADOW CATERPILLAR GAME & SECRET LEADERBOARD
+    // =========================================================================
+    const CAT_COLS = 18;
+    const CAT_ROWS = 14;
+    const CAT_CELL = 30;
+    const CAT_OPPOSITE = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
+    const CAT_DELTA = {
+      UP: { x: 0, y: -1 },
+      DOWN: { x: 0, y: 1 },
+      LEFT: { x: -1, y: 0 },
+      RIGHT: { x: 1, y: 0 }
+    };
+    const CAT_SPECKS = [
+      { x: 1, y: 2, color: '#F9A8D4' },
+      { x: 4, y: 1, color: '#FDE047' },
+      { x: 14, y: 2, color: '#93C5FD' },
+      { x: 16, y: 4, color: '#F9A8D4' },
+      { x: 2, y: 11, color: '#FDE047' },
+      { x: 8, y: 12, color: '#C4B5FD' },
+      { x: 15, y: 11, color: '#FDBA74' },
+      { x: 11, y: 4, color: '#FFFFFF' }
+    ];
+
+    let catSnake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+    let catDir = 'RIGHT';
+    let catQueue = [];
+    let catBerry = { x: 12, y: 7 };
+    let catBlossom = null;
+    let catScore = 0;
+    let catBerries = 0;
+    let catStatus = 'idle';
+    let catTimerId = null;
+    let catSelectedOffice = 'PHX';
+    let catOfficeFilter = 'all';
+    let catEntries = [];
+    let catView = 'play';
+    let catHasSaved = false;
+
+    function seedCaterpillarDefaults() {
+      const today = new Date().toISOString().split('T')[0];
+      try {
+        const raw = localStorage.getItem('spring_wordsearch_caterpillar_leaderboard');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            catEntries = parsed;
+            return;
+          }
+        }
+      } catch(e) {}
+      catEntries = [
+        { email: 'liam.chen@company.com', name: 'Liam Chen', office: 'DTW', score: 210, length: 18, berries: 15, date: today, timestamp: Date.now() - 5700000 },
+        { email: 'maya.patel@company.com', name: 'Maya Patel', office: 'PHX', score: 170, length: 16, berries: 13, date: today, timestamp: Date.now() - 8400000 },
+        { email: 'jordan.rivera@company.com', name: 'Jordan Rivera', office: 'PHX', score: 140, length: 13, berries: 10, date: today, timestamp: Date.now() - 12600000 },
+        { email: 'samira.khan@company.com', name: 'Samira Khan', office: 'DTW', score: 110, length: 11, berries: 8, date: today, timestamp: Date.now() - 19200000 },
+        { email: 'marcus.brody@company.com', name: 'Marcus Brody', office: 'PHX', score: 80, length: 9, berries: 6, date: today, timestamp: Date.now() - 26400000 }
+      ];
+    }
+
+    function stopCaterpillarLoop() {
+      if (catTimerId) {
+        clearTimeout(catTimerId);
+        catTimerId = null;
+      }
+    }
+
+    function catRandomOpenCell(occupied, extra) {
+      const blocked = new Set(occupied.map(p => p.x + ',' + p.y));
+      if (extra) blocked.add(extra.x + ',' + extra.y);
+      const open = [];
+      for (let y = 0; y < CAT_ROWS; y++) {
+        for (let x = 0; x < CAT_COLS; x++) {
+          if (!blocked.has(x + ',' + y)) open.push({ x, y });
+        }
+      }
+      return open.length > 0 ? open[Math.floor(Math.random() * open.length)] : { x: 0, y: 0 };
+    }
+
+    function updateCaterpillarHud() {
+      const sc = document.getElementById('catScoreHud');
+      const ln = document.getElementById('catLengthHud');
+      const pb = document.getElementById('catPauseBtn');
+      if (sc) sc.textContent = String(catScore);
+      if (ln) ln.textContent = String(catSnake.length);
+      if (pb) {
+        if (catStatus === 'playing' || catStatus === 'paused') {
+          pb.classList.remove('hidden');
+          pb.textContent = catStatus === 'playing' ? '⏸' : '▶';
+        } else {
+          pb.classList.add('hidden');
+        }
+      }
+    }
+
+    function syncCaterpillarOverlays() {
+      const idle = document.getElementById('catIdleOverlay');
+      const pause = document.getElementById('catPauseOverlay');
+      const over = document.getElementById('catGameOverOverlay');
+      if (idle) idle.classList.toggle('hidden', catStatus !== 'idle');
+      if (pause) pause.classList.toggle('hidden', catStatus !== 'paused');
+      if (over) over.classList.toggle('hidden', catStatus !== 'gameover');
+      updateCaterpillarHud();
+    }
+
+    function drawCaterpillarGame() {
+      const canvas = document.getElementById('caterpillarCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      for (let y = 0; y < CAT_ROWS; y++) {
+        for (let x = 0; x < CAT_COLS; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#ECFDF5' : '#DDF8EB';
+          ctx.fillRect(x * CAT_CELL, y * CAT_CELL, CAT_CELL, CAT_CELL);
+        }
+      }
+      CAT_SPECKS.forEach((sp) => {
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x * CAT_CELL + CAT_CELL * 0.5, sp.y * CAT_CELL + CAT_CELL * 0.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Berry (+10)
+      const bx = catBerry.x * CAT_CELL + CAT_CELL / 2;
+      const by = catBerry.y * CAT_CELL + CAT_CELL / 2 + 1;
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(bx, by + 9, 8, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F43F5E';
+      ctx.beginPath();
+      ctx.arc(bx, by, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.beginPath();
+      ctx.arc(bx - 3, by - 3, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#16A34A';
+      ctx.beginPath();
+      ctx.ellipse(bx + 2, by - 9, 4.5, 2.4, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden blossom (+30)
+      if (catBlossom) {
+        const remaining = Math.max(0, catBlossom.expiresAt - Date.now());
+        const pulse = 1 + Math.sin(Date.now() / 120) * 0.1;
+        const fx = catBlossom.pos.x * CAT_CELL + CAT_CELL / 2;
+        const fy = catBlossom.pos.y * CAT_CELL + CAT_CELL / 2;
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(fx, fy, 13, -Math.PI / 2, -Math.PI / 2 + (remaining / 6000) * Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(pulse, pulse);
+        for (let i = 0; i < 5; i++) {
+          const ang = (i * Math.PI * 2) / 5;
+          ctx.fillStyle = '#FBBF24';
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * 5.2, Math.sin(ang) * 5.2, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = '#FFFBEB';
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Caterpillar segments
+      for (let i = catSnake.length - 1; i >= 0; i--) {
+        const seg = catSnake[i];
+        const sx = seg.x * CAT_CELL + CAT_CELL / 2;
+        const sy = seg.y * CAT_CELL + CAT_CELL / 2;
+        const isHead = i === 0;
+        const r = isHead ? 12.5 : Math.max(8.5, 11.2 - Math.min(2, i * 0.08));
+
+        ctx.fillStyle = 'rgba(20, 83, 45, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + r - 2, r * 0.78, 3.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = isHead ? '#16A34A' : i % 2 === 0 ? '#4ADE80' : '#22C55E';
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.beginPath();
+        ctx.arc(sx - 3, sy - 4, r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isHead) {
+          const rDir = catQueue[0] || catDir;
+          let ox = 0, oy = 0;
+          if (rDir === 'RIGHT') ox = 4;
+          if (rDir === 'LEFT') ox = -4;
+          if (rDir === 'UP') oy = -4;
+          if (rDir === 'DOWN') oy = 4;
+          const px = (rDir === 'LEFT' || rDir === 'RIGHT') ? 0 : 5;
+          const py = (rDir === 'LEFT' || rDir === 'RIGHT') ? 5 : 0;
+
+          ctx.strokeStyle = '#15803D';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx + ox * 0.6 - px * 0.7, sy + oy * 0.6 - py * 0.7);
+          ctx.lineTo(sx + ox * 2.1 - px * 1.4, sy + oy * 2.1 - py * 1.4);
+          ctx.moveTo(sx + ox * 0.6 + px * 0.7, sy + oy * 0.6 + py * 0.7);
+          ctx.lineTo(sx + ox * 2.1 + px * 1.4, sy + oy * 2.1 + py * 1.4);
+          ctx.stroke();
+
+          ctx.fillStyle = '#FDE047';
+          ctx.beginPath();
+          ctx.arc(sx + ox * 2.1 - px * 1.4, sy + oy * 2.1 - py * 1.4, 2.2, 0, Math.PI * 2);
+          ctx.arc(sx + ox * 2.1 + px * 1.4, sy + oy * 2.1 + py * 1.4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          const e1x = sx + ox * 1.15 - px * 0.85;
+          const e1y = sy + oy * 1.15 - py * 0.85;
+          const e2x = sx + ox * 1.15 + px * 0.85;
+          const e2y = sy + oy * 1.15 + py * 0.85;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(e1x, e1y, 3.2, 0, Math.PI * 2);
+          ctx.arc(e2x, e2y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#0F172A';
+          ctx.beginPath();
+          ctx.arc(e1x + ox * 0.25, e1y + oy * 0.25, 1.7, 0, Math.PI * 2);
+          ctx.arc(e2x + ox * 0.25, e2y + oy * 0.25, 1.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function catScheduleTick() {
+      stopCaterpillarLoop();
+      if (catStatus !== 'playing' || catView !== 'play') return;
+      const speed = Math.max(125, 210 - Math.floor(catScore / 40) * 8);
+      catTimerId = setTimeout(catStepGame, speed);
+    }
+
+    function catStepGame() {
+      if (catStatus !== 'playing' || catView !== 'play') return;
+      while (catQueue.length > 0) {
+        const nd = catQueue.shift();
+        if (nd !== CAT_OPPOSITE[catDir] && nd !== catDir) {
+          catDir = nd;
+          break;
+        }
+      }
+      const d = CAT_DELTA[catDir];
+      const head = catSnake[0];
+      const nextHead = { x: head.x + d.x, y: head.y + d.y };
+      const hitWall = nextHead.x < 0 || nextHead.x >= CAT_COLS || nextHead.y < 0 || nextHead.y >= CAT_ROWS;
+      const hitSelf = catSnake.some(s => s.x === nextHead.x && s.y === nextHead.y);
+      if (hitWall || hitSelf) {
+        catStatus = 'gameover';
+        document.getElementById('catFinalScore').textContent = String(catScore);
+        document.getElementById('catFinalLength').textContent = String(catSnake.length);
+        const form = document.getElementById('catScoreForm');
+        if (form) form.classList.toggle('hidden', catHasSaved || catScore <= 0);
+        syncCaterpillarOverlays();
+        drawCaterpillarGame();
+        return;
+      }
+      catSnake.unshift(nextHead);
+      if (catBlossom && Date.now() >= catBlossom.expiresAt) catBlossom = null;
+      let ate = false;
+      if (nextHead.x === catBerry.x && nextHead.y === catBerry.y) {
+        ate = true;
+        catBerries += 1;
+        catScore += 10;
+        audio.playFound();
+        catBerry = catRandomOpenCell(catSnake, catBlossom ? catBlossom.pos : null);
+        if (!catBlossom && catBerries % 4 === 0) {
+          catBlossom = {
+            pos: catRandomOpenCell(catSnake, catBerry),
+            expiresAt: Date.now() + 6000
+          };
+        }
+      } else if (catBlossom && nextHead.x === catBlossom.pos.x && nextHead.y === catBlossom.pos.y) {
+        ate = true;
+        catScore += 30;
+        audio.playVictory();
+        catBlossom = null;
+      }
+      if (!ate) catSnake.pop();
+      updateCaterpillarHud();
+      drawCaterpillarGame();
+      catScheduleTick();
+    }
+
+    function catQueueDirection(dir) {
+      const last = catQueue.length > 0 ? catQueue[catQueue.length - 1] : catDir;
+      if (dir === CAT_OPPOSITE[last] || dir === last) return;
+      if (catQueue.length < 2) catQueue.push(dir);
+      // Instant 0ms visual head turn toward pressed direction
+      drawCaterpillarGame();
+      // Wall-save / self-save: turn right now if going straight would crash next tick
+      if (catStatus === 'playing' && catQueue.length === 1) {
+        const straight = CAT_DELTA[catDir];
+        const head = catSnake[0];
+        const nx = head.x + straight.x;
+        const ny = head.y + straight.y;
+        const danger = nx < 0 || nx >= CAT_COLS || ny < 0 || ny >= CAT_ROWS || catSnake.some(s => s.x === nx && s.y === ny);
+        if (danger) {
+          stopCaterpillarLoop();
+          catStepGame();
+        }
+      }
+    }
+
+    function catPadInput(e, dir) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (catStatus === 'idle') {
+        startCaterpillarGame(dir);
+        return;
+      }
+      if (catStatus === 'playing') catQueueDirection(dir);
+    }
+
+    function startCaterpillarGame(initialDir) {
+      catSnake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+      catDir = (initialDir && initialDir !== 'LEFT') ? initialDir : 'RIGHT';
+      catQueue = [];
+      catBerry = catRandomOpenCell(catSnake);
+      catBlossom = null;
+      catScore = 0;
+      catBerries = 0;
+      catHasSaved = false;
+      catStatus = 'playing';
+      switchCaterpillarTab('play');
+      syncCaterpillarOverlays();
+      drawCaterpillarGame();
+      audio.playClick();
+      catScheduleTick();
+    }
+
+    function toggleCaterpillarPause() {
+      if (catStatus === 'playing') {
+        catStatus = 'paused';
+        stopCaterpillarLoop();
+      } else if (catStatus === 'paused') {
+        catStatus = 'playing';
+        catScheduleTick();
+      }
+      syncCaterpillarOverlays();
+    }
+
+    function openCaterpillarGame() {
+      audio.playVictory();
+      catSnake = [{ x: 6, y: 7 }, { x: 5, y: 7 }, { x: 4, y: 7 }];
+      catDir = 'RIGHT';
+      catQueue = [];
+      catBerry = { x: 12, y: 7 };
+      catBlossom = null;
+      catScore = 0;
+      catBerries = 0;
+      catStatus = 'idle';
+      catHasSaved = false;
+      try {
+        const sn = localStorage.getItem('wordsearch_player_name');
+        const so = localStorage.getItem('wordsearch_player_office');
+        const input = document.getElementById('catPlayerName');
+        if (input && sn) input.value = sn;
+        if (so === 'PHX' || so === 'DTW') selectCaterpillarOffice(so);
+      } catch(e) {}
+      document.getElementById('caterpillarModal').classList.remove('hidden');
+      switchCaterpillarTab('play');
+      syncCaterpillarOverlays();
+      drawCaterpillarGame();
+      loadCaterpillarLeaderboard();
+    }
+
+    function selectCaterpillarOffice(office) {
+      catSelectedOffice = office;
+      const phx = document.getElementById('catOfficePhxBtn');
+      const dtw = document.getElementById('catOfficeDtwBtn');
+      if (phx) phx.className = office === 'PHX'
+        ? 'py-1.5 rounded-md text-[11px] font-bold bg-white text-emerald-900 shadow-2xs border border-emerald-200 cursor-pointer'
+        : 'py-1.5 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer';
+      if (dtw) dtw.className = office === 'DTW'
+        ? 'py-1.5 rounded-md text-[11px] font-bold bg-white text-emerald-900 shadow-2xs border border-emerald-200 cursor-pointer'
+        : 'py-1.5 rounded-md text-[11px] font-bold text-slate-600 cursor-pointer';
+    }
+
+    function switchCaterpillarTab(tab) {
+      catView = tab;
+      document.getElementById('catPlayView').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('catBoardView').classList.toggle('hidden', tab !== 'board');
+      document.getElementById('catHudStats').classList.toggle('hidden', tab !== 'play');
+      document.getElementById('catTabPlay').className = tab === 'play'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer bg-emerald-600 text-white shadow-xs'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+      document.getElementById('catTabBoard').className = tab === 'board'
+        ? 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer bg-sky-600 text-white shadow-xs'
+        : 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+      if (tab === 'board') {
+        if (catStatus === 'playing') toggleCaterpillarPause();
+        renderCaterpillarBoard();
+        loadCaterpillarLeaderboard();
+      } else {
+        drawCaterpillarGame();
+      }
+    }
+
+    function submitCaterpillarForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('catPlayerName');
+      const name = input ? input.value.trim() : '';
+      if (!name || catScore <= 0) return;
+
+      const email = currentUserEmail || '';
+      try {
+        localStorage.setItem('wordsearch_player_name', name);
+        localStorage.setItem('wordsearch_player_office', catSelectedOffice);
+        if (email) localStorage.setItem('wordsearch_player_email', email);
+      } catch(err) {}
+
+      const entry = {
+        email: email,
+        name: name,
+        office: catSelectedOffice,
+        score: catScore,
+        length: catSnake.length,
+        berries: catBerries,
+        date: new Date().toISOString().split('T')[0],
+        timestamp: Date.now()
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.email) {
+              currentUserEmail = String(res.email).trim().toLowerCase();
+              try { localStorage.setItem('wordsearch_player_email', currentUserEmail); } catch(err) {}
+            }
+            loadCaterpillarLeaderboard();
+          })
+          .submitCaterpillarScore(entry);
+      }
+
+      catEntries.unshift(entry);
+      try { localStorage.setItem('spring_wordsearch_caterpillar_leaderboard', JSON.stringify(catEntries)); } catch(err) {}
+      catHasSaved = true;
+      audio.playVictory();
+      switchCaterpillarTab('board');
+    }
+
+    function loadCaterpillarLeaderboard() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler((entries) => {
+            if (Array.isArray(entries) && entries.length > 0) {
+              catEntries = entries;
+              try { localStorage.setItem('spring_wordsearch_caterpillar_leaderboard', JSON.stringify(catEntries)); } catch(e) {}
+            }
+            renderCaterpillarBoard();
+          })
+          .getCaterpillarLeaderboard();
+      } else {
+        renderCaterpillarBoard();
+      }
+    }
+
+    function filterCaterpillarOffice(office) {
+      catOfficeFilter = office;
+      document.getElementById('catFilterAll').className = office === 'all' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-200 text-slate-900 cursor-pointer' : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      document.getElementById('catFilterPhx').className = office === 'PHX' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer' : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      document.getElementById('catFilterDtw').className = office === 'DTW' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-300 cursor-pointer' : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+      renderCaterpillarBoard();
+    }
+
+    function groupCaterpillarRuns(raw) {
+      const buckets = new Map();
+      let topScore = 0;
+      let longestLength = 0;
+      raw.forEach((entry) => {
+        const sc = Number(entry.score) || 0;
+        const ln = Number(entry.length) || 0;
+        if (sc > topScore) topScore = sc;
+        if (ln > longestLength) longestLength = ln;
+        const em = String(entry.email || '').trim().toLowerCase();
+        const nm = String(entry.name || 'Anonymous').trim().toLowerCase();
+        const off = normalizeLbOffice(entry.office);
+        const key = em ? ('email:' + em) : ('legacy:' + nm + '|' + off);
+        if (!buckets.has(key)) buckets.set(key, []);
+        buckets.get(key).push(entry);
+      });
+      const players = [];
+      buckets.forEach((runs) => {
+        let best = runs[0];
+        let latest = runs[0];
+        for (let i = 1; i < runs.length; i++) {
+          const r = runs[i];
+          if ((Number(r.score) || 0) > (Number(best.score) || 0) || ((Number(r.score) || 0) === (Number(best.score) || 0) && (Number(r.length) || 0) > (Number(best.length) || 0))) {
+            best = r;
+          }
+          if ((Number(r.timestamp) || 0) > (Number(latest.timestamp) || 0)) latest = r;
+        }
+        players.push({
+          email: String(best.email || latest.email || '').trim().toLowerCase(),
+          name: String(latest.name || best.name || 'Anonymous').trim(),
+          office: normalizeLbOffice(latest.office || best.office),
+          score: Number(best.score) || 0,
+          length: Number(best.length) || 3,
+          totalRuns: runs.length
+        });
+      });
+      players.sort((a, b) => (b.score || 0) - (a.score || 0) || (b.length || 0) - (a.length || 0));
+      return { players, totalRuns: raw.length, uniqueCoworkers: players.length, topScore, longestLength };
+    }
+
+    function renderCaterpillarBoard() {
+      const statsEl = document.getElementById('catStatsBar');
+      const listEl = document.getElementById('catBoardList');
+      if (!statsEl || !listEl) return;
+
+      const filtered = catEntries.filter((e) => {
+        if (catOfficeFilter === 'all') return true;
+        return normalizeLbOffice(e.office) === catOfficeFilter;
+      });
+      const summary = groupCaterpillarRuns(filtered);
+      const myEmail = getSavedPlayerEmailLb();
+
+      statsEl.innerHTML = `
+        <div class="px-3 py-2 rounded-2xl bg-amber-50/80 border border-amber-200/80">
+          <div class="text-[10px] font-semibold text-amber-800">⭐ Top Score</div>
+          <p class="text-base font-extrabold font-display text-slate-900 tabular-nums mt-0.5">${summary.topScore > 0 ? summary.topScore : '—'}</p>
+        </div>
+        <div class="px-3 py-2 rounded-2xl bg-emerald-50/80 border border-emerald-200/80">
+          <div class="text-[10px] font-semibold text-emerald-800">📏 Longest</div>
+          <p class="text-base font-extrabold font-display text-slate-900 tabular-nums mt-0.5">${summary.longestLength > 0 ? summary.longestLength + ' segs' : '—'}</p>
+        </div>
+        <div class="px-3 py-2 rounded-2xl bg-sky-50/80 border border-sky-200/80">
+          <div class="text-[10px] font-semibold text-sky-800">👥 Secret Club</div>
+          <p class="text-base font-extrabold font-display text-slate-900 tabular-nums mt-0.5 leading-tight">${summary.uniqueCoworkers}</p>
+          <p class="text-[10px] text-sky-800/80 tabular-nums">(${summary.totalRuns} ${summary.totalRuns === 1 ? 'run' : 'runs'})</p>
+        </div>
+      `;
+
+      if (summary.players.length === 0) {
+        listEl.innerHTML = '<div class="py-8 text-center text-slate-400 text-xs">No secret caterpillar runs yet. Be the first!</div>';
+        return;
+      }
+
+      const podiumPlayers = summary.players.slice(0, 3);
+      const rest = summary.players.slice(3, 15);
+      const podiumOrder = podiumPlayers.length === 3
+        ? [{ entry: podiumPlayers[1], rank: 2 }, { entry: podiumPlayers[0], rank: 1 }, { entry: podiumPlayers[2], rank: 3 }]
+        : podiumPlayers.map((entry, idx) => ({ entry, rank: idx + 1 }));
+
+      let html = '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">';
+      podiumOrder.forEach(({ entry, rank }) => {
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉';
+        const isUser = Boolean(myEmail && entry.email && entry.email === myEmail);
+        const officeClass = entry.office === 'PHX' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-800 border-sky-200';
+        const cardStyle = rank === 1
+          ? 'bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-amber-300 shadow-sm sm:py-4'
+          : rank === 2
+          ? 'bg-gradient-to-b from-slate-50 via-white to-white border-slate-300'
+          : 'bg-gradient-to-b from-orange-50/70 via-white to-white border-orange-200';
+        html += `
+          <div class="p-3 rounded-2xl border text-center ${cardStyle} ${isUser ? 'ring-2 ring-emerald-400' : ''}">
+            <div class="text-xl leading-none mb-1">${medal}</div>
+            <p class="font-bold text-slate-900 text-sm truncate" title="${escapeLbHtml(entry.name)}">${escapeLbHtml(entry.name)}</p>
+            <div class="flex items-center justify-center gap-1 mt-1 flex-wrap">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${officeClass}">${entry.office}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 tabular-nums">${entry.totalRuns === 1 ? '1 run' : entry.totalRuns + ' runs'}</span>
+            </div>
+            <p class="font-extrabold text-amber-900 text-base tabular-nums mt-1.5">⭐ ${entry.score}</p>
+            <p class="text-[10px] text-slate-500 tabular-nums">${entry.length} segments</p>
+          </div>
+        `;
+      });
+      html += '</div>';
+
+      if (rest.length > 0) {
+        html += '<div class="space-y-1.5">';
+        rest.forEach((entry, idx) => {
+          const isUser = Boolean(myEmail && entry.email && entry.email === myEmail);
+          const officeClass = entry.office === 'PHX' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-800 border-sky-200';
+          html += `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isUser ? 'bg-emerald-50/80 border-emerald-300 ring-1 ring-emerald-300' : 'bg-white border-slate-200/80'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-mono text-xs font-bold flex items-center justify-center shrink-0">${idx + 4}</span>
+                <div class="min-w-0 flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeLbHtml(entry.name)}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${officeClass}">${entry.office}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200 tabular-nums">${entry.totalRuns === 1 ? '1 run' : entry.totalRuns + ' runs'}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="font-bold text-amber-900 text-sm tabular-nums">⭐ ${entry.score}</span>
+                <p class="text-[10px] text-slate-500 tabular-nums">${entry.length} segs</p>
+              </div>
+            </div>
+          `;
+        });
+        html += '</div>';
+      }
+      listEl.innerHTML = html;
+    }
+
+    // Allow dismissing the opening disclaimer with Escape or Enter, and steering the Caterpillar game
     window.addEventListener('keydown', (e) => {
       const dm = document.getElementById('disclaimerModal');
       if (dm && !dm.classList.contains('hidden') && (e.key === 'Escape' || e.key === 'Enter')) {
         closeModal('disclaimerModal');
+        return;
+      }
+      const cm = document.getElementById('caterpillarModal');
+      if (!cm || cm.classList.contains('hidden')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'Escape') {
+        closeModal('caterpillarModal');
+        return;
+      }
+      if (catView !== 'play') return;
+      const keyMap = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', w: 'UP', W: 'UP', s: 'DOWN', S: 'DOWN', a: 'LEFT', A: 'LEFT', d: 'RIGHT', D: 'RIGHT' };
+      const mapped = keyMap[e.key];
+      if (mapped) {
+        e.preventDefault();
+        if (catStatus === 'idle') {
+          startCaterpillarGame(mapped);
+        } else if (catStatus === 'playing') {
+          catQueueDirection(mapped);
+        }
+        return;
+      }
+      if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        if (catStatus === 'idle' || catStatus === 'gameover') startCaterpillarGame();
+        else toggleCaterpillarPause();
+      } else if (e.key === 'Enter' && (catStatus === 'idle' || catStatus === 'gameover')) {
+        e.preventDefault();
+        startCaterpillarGame();
       }
     });
 
     // Initialize Application
     window.addEventListener('DOMContentLoaded', () => {
       seedDefaults();
+      seedCaterpillarDefaults();
       initBloomingFlowers();
       generateNewPuzzle();
       scheduleKite(true);
